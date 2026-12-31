@@ -1,0 +1,23 @@
+version: "2"
+
+linters:
+  default: all
+  disable:
+    # Deprecated: superseded by exhaustruct_v5, gomodguard_v2 and wsl_v5,
+    # which "default: all" already enables.
+    - exhaustruct
+    - gomodguard
+    - wsl
+    # Style rules that conflict with this codebase's conventions.
+    - depguard # no allow/deny list configured, so it flags every import
+    - varnamelen # flags idiomatic short names such as tx, wg, pg
+    - lll # line length only
+    - gochecknoglobals # cobra commands and flags are package-level by design
+    - wrapcheck # requires wrapping every error from another package
+    - err113 # requires sentinel errors instead of inline errors
+  settings:
+    tagliatelle:
+      case:
+        rules:
+          # The ATTACK API uses snake_case field names.
+          json: snake

@@ -202,6 +202,8 @@ type ReqOptions struct {
 	NoRedirect bool
 	// ContentLength overrides the inferred request length when nonzero.
 	ContentLength int64
+	// MinTimeout raises a shorter client timeout for this request only.
+	MinTimeout time.Duration
 }
 
 func (g *HTTPAPI) req(ctx context.Context, method string, uri string, postBody []byte, isJSON bool, options ...ReqOptions) ([]byte, int, string, error) {

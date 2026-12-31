@@ -225,6 +225,49 @@ close the reader. Presigned URLs are temporary credentials: do not log them.
 API failures support `errors.As` with `*api.APIError` for status/title/detail and
 `errors.Is` with the existing authentication, not-found, and rate-limit sentinels.
 
+### Active Directory Users (API v2)
+
+`pkg/adusers` manages the AD users that endpoint assets can run attacks as. Its
+request and response types are in `pkg/models/adusers`. Every call requires the
+`ad_users` feature.
+
+| Function | Required permission |
+| --- | --- |
+| `List`, `Get` | `adUsers.read` |
+| `Create` | `adUsers.create` |
+| `Update`, `Validate`, `AssignToAsset` | `adUsers.update` |
+| `Delete`, `RemoveFromAsset` | `adUsers.delete` |
+
+```go
+import (
+    "context"
+    "os"
+
+    "github.com/fourcorelabs/attack-sdk-go/pkg/adusers"
+    "github.com/fourcorelabs/attack-sdk-go/pkg/api"
+    adusermodel "github.com/fourcorelabs/attack-sdk-go/pkg/models/adusers"
+)
+
+func assignADUser(ctx context.Context, client *api.HTTPAPI, assetID string) error {
+    user, err := adusers.Create(ctx, client, adusermodel.Credentials{
+        Username: "alice",
+        Password: os.Getenv("AD_PASSWORD"),
+        Domain:   "corp.local",
+    })
+    if err != nil {
+        return err
+    }
+    _, err = adusers.AssignToAsset(ctx, client, assetID, user.ID)
+    return err
+}
+```
+
+- The API never returns passwords. `Update` replaces all three fields, so it
+  always needs the password, and an empty domain clears the stored one.
+- `Validate` tests the credentials on a connected asset. It can take over 2
+  minutes, so it extends a shorter client timeout. Pass a context with a deadline
+  to stop sooner. `Success` means that the test ran: check `Usable` on each token.
+
 ---
 
 ## Development

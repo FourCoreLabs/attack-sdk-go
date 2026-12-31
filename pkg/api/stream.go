@@ -69,6 +69,14 @@ func (g *HTTPAPI) doBase(ctx context.Context, base *url.URL, method, uri string,
 		copyClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 		client = &copyClient
 	}
+
+	// A zero client timeout means no limit, so it must not be replaced.
+	if client.Timeout > 0 && client.Timeout < opts.MinTimeout {
+		copyClient := *client
+		copyClient.Timeout = opts.MinTimeout
+		client = &copyClient
+	}
+
 	response, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("send API request: %w", err)
